@@ -9,7 +9,7 @@ def note_to_midi(note: Union[str, int]) -> int:
     If passed a valid midi note, this function will simply return it.
 
     Args:
-        note: A valid note name from `pytheory.constants.NOTES`
+        note: A valid note name from `midi_utils.constants.NOTES`
               or a midi note between 0 and 127.
     """
     if isinstance(note, str):
@@ -30,7 +30,7 @@ def root_to_midi(root: Union[str, int]) -> int:
     If passed a valid midi note value, this function will simply return it.
 
     Args:
-        root: A valid root name from `pytheory.constants.NOTES`
+        root: A valid root name from `midi_utils.constants.NOTES`
               or a midi note between 0 and 11.
     """
     if isinstance(root, str):

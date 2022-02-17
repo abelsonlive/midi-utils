@@ -1,4 +1,4 @@
-from pytheory.scale import midi_scale, map_to_midi_scale
+from midi_utils.scale import midi_scale, map_to_midi_scale
 
 
 def test_midi_scale_simple():
