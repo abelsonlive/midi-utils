@@ -54,7 +54,7 @@ def midi_scale(
     ]
 
 
-def map_to_midi_scale(x, scale: List[int], min_x: int, max_x: int):
+def map_to_midi_scale(x, scale: List[int], min_x: int, max_x: int) -> int:
     """
     Map an arbitrary value (`x`) to a provided midi `scale` given the `min_x` and `max_x` values.
     This is useful for generated data sonifications in a particular key.
