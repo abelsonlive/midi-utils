@@ -5,7 +5,10 @@ from .utils import note_to_midi, root_to_midi
 
 
 def midi_scale(
-    key: Union[str, int], scale: Union[List[int], str], min_note=0, max_note=127
+    key: Union[str, int],
+    scale: Union[List[int], str],
+    min_note: int = 0,
+    max_note: int = 127,
 ) -> List[int]:
     """
     Generate a scale of midi notes.

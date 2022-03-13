@@ -1,4 +1,4 @@
-from midi_utils.scale import midi_scale, map_to_midi_scale
+from midi_utils import midi_scale, map_to_midi_scale, sharp_to_flat
 
 
 def test_midi_scale_simple():
@@ -44,3 +44,8 @@ def test_map_to_midi_scale_max():
     scale = midi_scale("C", "MAJOR", "C3", "E3")
     note = map_to_midi_scale(99, scale, 0, 100)
     assert expected == note
+
+
+def test_sharp_to_flat():
+    assert sharp_to_flat("C#3") == "DB3"
+    assert sharp_to_flat("A#") == "BB"
