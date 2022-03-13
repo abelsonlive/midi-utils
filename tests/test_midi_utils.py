@@ -1,4 +1,5 @@
 from midi_utils import midi_scale, map_to_midi_scale, sharp_to_flat
+from midi_utils.utils import midi_to_freq
 
 
 def test_midi_scale_simple():
@@ -49,3 +50,7 @@ def test_map_to_midi_scale_max():
 def test_sharp_to_flat():
     assert sharp_to_flat("C#3") == "DB3"
     assert sharp_to_flat("A#") == "BB"
+
+
+def test_midi_to_freq():
+    assert midi_to_freq(84) == 523.25
