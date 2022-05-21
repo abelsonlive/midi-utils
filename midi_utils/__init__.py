@@ -1,4 +1,5 @@
 from .scale import midi_scale, map_to_midi_scale
+from .chord import midi_chord
 from .utils import (
     note_to_freq,
     note_to_midi,

@@ -149,6 +149,7 @@ ROOT_TO_MIDI = {
     "BB": 10,
     "B": 11,
 }
+MIDI_TO_ROOT = {m: n for n, m in ROOT_TO_MIDI.items()}
 
 NOTE_TO_FREQ = {
     "C0": 16.35,

@@ -3,7 +3,7 @@ from setuptools import setup, find_packages
 
 config = {
     "name": "midi-utils",
-    "version": "0.0.5",
+    "version": "0.0.y",
     "packages": find_packages(),
     "test_requires": [
         "pytest",
