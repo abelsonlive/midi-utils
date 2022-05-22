@@ -9,6 +9,7 @@ def midi_scale(
     scale: Union[List[int], str],
     min_note: int = 0,
     max_note: int = 127,
+    **kwargs
 ) -> List[int]:
     """
     Generate a scale of midi notes.
@@ -57,7 +58,7 @@ def midi_scale(
     ]
 
 
-def map_to_midi_scale(x, scale: List[int], min_x: int, max_x: int) -> int:
+def map_to_midi_scale(x, scale: List[int], min_x: int, max_x: int, **kwargs) -> int:
     """
     Map an arbitrary value (`x`) to a provided midi `scale` given the `min_x` and `max_x` values.
     This is useful for generated data sonifications in a particular key.
