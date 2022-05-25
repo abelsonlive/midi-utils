@@ -4,13 +4,14 @@ clean:
 	rm -rf build/ dist/
 
 test:
-	pytest -vv
+	.venv/bin/pytest -vv
 
 lint:
-	black midi_utils/*.py tests/*.py *.py
+	.venv/bin/black midi_utils/*.py tests/*.py *.py
 
 build: clean
-	pip install -e .
+	.venv/bin/pip install -r requirements-dev.txt
+	.venv/bin/pip install -e .
 
 pypi: clean
 	python setup.py sdist
