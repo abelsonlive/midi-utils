@@ -128,3 +128,17 @@ def freq_to_octave(freq: float, octave: int) -> float:
     if octave < 0:
         return freq * (1.0 / (abs(octave) * 2.0))
     return freq * (octave * 2.0)
+
+
+def bpm_to_time(
+    bpm: float = 120.00, count: Union[str, int, float] = 1, time_sig: str = "4/4"
+):
+    """
+    Take a bpm, note count, and timesig and return a length in seconds
+    """
+    if isinstance(count, str):
+        if "/" in count:
+            numerator, denominator = count.split("/")
+            count = float(numerator) / float(denominator)
+    time_segs = time_sig.split("/")
+    return (60.00 / float(bpm)) * float(time_segs[0]) * float(count) * 1000.0

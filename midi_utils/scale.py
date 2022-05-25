@@ -9,7 +9,7 @@ def midi_scale(
     scale: Union[List[int], str],
     min_note: int = 0,
     max_note: int = 127,
-    **kwargs
+    **kwargs,
 ) -> List[int]:
     """
     Generate a scale of midi notes.
