@@ -1,16 +1,17 @@
 # ADSR generator
+from typing import Generator
 
 
 class ADSR:
     def __init__(
         self,
-        attack=0.2,
-        decay=0.2,
-        sustain=0.7,
-        release=0.3,
-        samples=20,
-        sig_digits=2,
-        is_zero_indexed=True,
+        attack: float = 0.2,
+        decay: float = 0.2,
+        sustain: float = 0.7,
+        release: float = 0.3,
+        samples: int = 20,
+        sig_digits: int = 2,
+        is_zero_indexed: bool = True,
     ):
         self.attack = (
             attack  # the percentage of samples it takes to reach the peak amplitude
@@ -21,33 +22,42 @@ class ADSR:
         self.sustain = 1.0 - (self.attack + self.decay + self.release)
         # the percentage of samples it stays at the sustain level.
         # this is calculated by subtracting the sum of attack, decay, and release from 1
+        if self.sustain < 0:
+            raise ValueError(
+                "The sum of attack, decay, and release percentages are greater than 1"
+            )
         self.samples = samples  # the number of samples in the note
         self.sig_digits = sig_digits  # what to round values to
         self.is_zero_indexed = is_zero_indexed
+        self.idx = -1
 
-    def get_value(self, i):
+    def get_value(self, sample: int):
         """
-        Get value of envelope at position i
+        Get value of envelope at sample i
         """
         # since we'll be using this with a list index, we'll have to handle cases
         # where the index is 0
         if self.is_zero_indexed:
-            i += 1
-        sample_per = float(i) / self.samples
-        val = 0  #
+            sample += 1
+        sample_per = float(sample) / float(self.samples)
+        val = 0  # default
+
         # attack phase
         if sample_per <= self.attack:
             # rise from 0 to 1
             val = sample_per / self.attack
+
         # decay phase
         elif (sample_per - self.attack) < self.decay:
             # descend from 1 to sustain level
             decay_ratio = (sample_per - self.attack) / self.decay
             val = 1 - (decay_ratio * (1 - self.sustain_level))
+
         # sustain phase
         elif (sample_per - self.attack - self.decay) < self.sustain:
             # remain at sustain level
             val = self.sustain_level
+
         # release phase
         else:
             # descend from sustain level to 0
@@ -55,8 +65,15 @@ class ADSR:
                 sample_per - self.attack - self.decay - self.sustain
             ) / self.release
             val = (1 - release_ratio) * self.sustain_level
+        # never go below zero
         return max(0.0, round(val, self.sig_digits))
 
-    def __iter__(self):
+    def __iter__(self) -> Generator[float, None, None]:
         for i in range(0, self.samples):
             yield self.get_value(i)
+
+    def __next__(self):
+        self.idx += 1
+        if self.idx > self.samples:
+            raise StopIteration
+        return self.get_value(self.idx)
