@@ -4,6 +4,7 @@ from typing import List, Union, Optional
 
 from .utils import bpm_to_time
 
+
 def _random_chance(prob):
     return random.randint(1, 100) <= prob
 
@@ -156,8 +157,9 @@ def three_two(notes, **kwargs) -> List[int]:
     """
     breaks = range(0, len(notes), 5)
     for b in breaks[1:]:
-        notes[b-2:b] = [0,0]
+        notes[b - 2 : b] = [0, 0]
     return notes
+
 
 def two_three(notes, **kwargs) -> List[int]:
     """
@@ -165,64 +167,69 @@ def two_three(notes, **kwargs) -> List[int]:
     """
     breaks = range(0, len(notes), 5)
     for b in breaks[1:]:
-        notes[b-3:b] = [0,0,0]
+        notes[b - 3 : b] = [0, 0, 0]
     return notes
 
 
-def even_off(notes, prob_even_off:int=33, **kwargs) -> List[int]:
+def even_off(notes, prob_even_off: int = 33, **kwargs) -> List[int]:
     """
     turn even notes randomly off
     """
     new_notes = []
-    for i,note in enumerate(notes,1):
-        if i % 2 == 0  and _random_chance(prob_even_off):
+    for i, note in enumerate(notes, 1):
+        if i % 2 == 0 and _random_chance(prob_even_off):
             note = 0
         new_notes.append(note)
     return new_notes
 
-def odd_off(notes, prob_odd_off:int=29, **kwargs) -> List[int]:
+
+def odd_off(notes, prob_odd_off: int = 29, **kwargs) -> List[int]:
     """
     turn odd notes randomly off
     """
     new_notes = []
-    for i,note in enumerate(notes,1):
+    for i, note in enumerate(notes, 1):
         if i % 2 != 0 and _random_chance(prob_odd_off):
             note = 0
         new_notes.append(note)
     return new_notes
 
 
+STYLES = {
+    "down": lambda x: reversed(sorted(x)),
+    "up": lambda x: sorted(x),
+    "downup": lambda x: list(reversed(sorted(x))) + list(sorted(x))[1:-1],
+    "updown": lambda x: list(sorted(x)) + list(reversed(sorted(x)))[1:-1],
+    "oddeven": oddeven,
+    "evenodd": evenodd,
+    "shift_1": partial(_shift_n, n=1),
+    "shift_2": partial(_shift_n, n=2),
+    "shift_3": partial(_shift_n, n=3),
+    "shift_4": partial(_shift_n, n=4),
+    "shift_5": partial(_shift_n, n=5),
+    "shift_6": partial(_shift_n, n=6),
+    "shift_7": partial(_shift_n, n=7),
+    "shift_8": partial(_shift_n, n=8),
+    "thumb_up": thumb_up,
+    "thumb_down": thumb_down,
+    "thumb_updown": thumb_updown,
+    "thumb_updown": thumb_downup,
+    "pinky_up": pinky_up,
+    "pinky_down": pinky_down,
+    "pinky_updown": pinky_updown,
+    "pinky_downup": pinky_downup,
+    "random": _random,
+    "random_octaves": random_octaves,
+    "random_silence": random_silence,
+    "three_two": three_two,
+    "two_three": two_three,
+    "odd_off": odd_off,
+    "even_off": even_off,
+}
+
 
 def apply_style(notes: List[int], style: str = "down", **kwargs) -> List[int]:
-    return {
-        "down": lambda x: reversed(sorted(x)),
-        "up": lambda x: sorted(x),
-        "downup": lambda x: list(reversed(sorted(x))) + list(sorted(x))[1:-1],
-        "updown": lambda x: list(sorted(x)) + list(reversed(sorted(x)))[1:-1],
-        "oddeven": oddeven,
-        "evenodd": evenodd,
-        "shift_1": partial(_shift_n, n=1),
-        "shift_2": partial(_shift_n, n=2),
-        "shift_3": partial(_shift_n, n=3),
-        "shift_4": partial(_shift_n, n=4),
-        "shift_5": partial(_shift_n, n=5),
-        "shift_6": partial(_shift_n, n=6),
-        "shift_7": partial(_shift_n, n=7),
-        "shift_8": partial(_shift_n, n=8),
-        "thumb_up": thumb_up,
-        "thumb_down": thumb_down,
-        "thumb_updown": thumb_updown,
-        "thumb_updown": thumb_downup,
-        "pinky_up": pinky_up,
-        "pinky_down": pinky_down,
-        "pinky_updown": pinky_updown,
-        "pinky_downup": pinky_downup,
-        "random": _random,
-        "random_octaves": random_octaves,
-        "random_silence": random_silence,
-        "three_two": three_two,
-        "two_three": two_three
-    }.get(style)(notes, **kwargs)
+    return STYLES.get(style)(notes, **kwargs)
 
 
 def apply_styles(notes: List[int], styles: List[str], **kwargs):
@@ -241,9 +248,9 @@ def midi_arp(
     loops: int = 4,  # The number of times to loop the pattern
     styles: List[str] = ["down"],  # TODO: implement different styles
     retrigger: Optional[int] = None,  # number of notes after which to restart pattern.
-                                      # if None, the pattern will loop over and over again
+    # if None, the pattern will loop over and over again
     **kwargs
-    ):
+):
     """
     Given a list of chord notes, a style name (eg: up, down), and a note count, generate an arpeggiated sequence of notes.
     """

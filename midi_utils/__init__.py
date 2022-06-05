@@ -12,4 +12,5 @@ from .utils import (
     freq_to_octave,
     sharp_to_flat,
 )
+from .adsr import ADSR
 from .constants import *
