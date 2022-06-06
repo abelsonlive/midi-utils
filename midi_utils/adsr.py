@@ -38,20 +38,25 @@ class ADSR:
         """
         # since we'll be using this with a list index, we'll have to handle cases
         # where the index is 0
-        if self.is_zero_indexed:
+        if not self.is_zero_indexed:
             sample += 1
         sample_per = float(sample) / float(self.samples)
         val = 0  # default
 
         # attack phase
         if sample_per <= self.attack:
-            # rise from 0 to 1
-            val = sample_per / self.attack
+            if self.attack == 0:
+                val = 1
+            else:
+                val = sample_per / self.attack
 
         # decay phase
         elif (sample_per - self.attack) < self.decay:
             # descend from 1 to sustain level
-            decay_ratio = (sample_per - self.attack) / self.decay
+            if self.decay > 0:
+                decay_ratio = (sample_per - self.attack) / self.decay
+            else:
+                decay_ratio = 0
             val = 1 - (decay_ratio * (1 - self.sustain_level))
 
         # sustain phase
