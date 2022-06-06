@@ -1,4 +1,5 @@
 # ADSR generator
+from platform import release
 from typing import Generator
 
 
@@ -61,9 +62,12 @@ class ADSR:
         # release phase
         else:
             # descend from sustain level to 0
-            release_ratio = (
-                sample_per - self.attack - self.decay - self.sustain
-            ) / self.release
+            if self.release > 0:
+                release_ratio = (
+                    sample_per - self.attack - self.decay - self.sustain
+                ) / self.release
+            else:
+                release_ratio = 0
             val = (1 - release_ratio) * self.sustain_level
         # never go below zero
         return max(0.0, round(val, self.sig_digits))
