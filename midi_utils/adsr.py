@@ -2,6 +2,8 @@
 from platform import release
 from typing import Generator
 
+from .utils import rescale
+
 
 class ADSR:
     def __init__(
@@ -11,6 +13,8 @@ class ADSR:
         sustain: float = 0.7,
         release: float = 0.3,
         samples: int = 20,
+        attack_min_level: float = 0.0,
+        attack_max_level: float = 1.0,
         sig_digits: int = 2,
         is_zero_indexed: bool = True,
     ):
@@ -28,6 +32,8 @@ class ADSR:
                 "The sum of attack, decay, and release percentages are greater than 1"
             )
         self.samples = samples  # the number of samples in the note
+        self.attack_min_level = attack_min_level
+        self.attack_max_level = attack_max_level
         self.sig_digits = sig_digits  # what to round values to
         self.is_zero_indexed = is_zero_indexed
         self.idx = -1
@@ -48,7 +54,11 @@ class ADSR:
             if self.attack == 0:
                 val = 1
             else:
-                val = sample_per / self.attack
+                val = rescale(
+                    sample_per / self.attack,
+                    range_x=[0, 1],
+                    range_y=[self.attack_min_level, self.attack_max_level],
+                )
 
         # decay phase
         elif (sample_per - self.attack) < self.decay:
