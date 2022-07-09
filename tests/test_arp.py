@@ -7,8 +7,10 @@ def test_midi_arp_simple():
     notes = list(
         midi_arp(chord, octaves=[1], bpm=60, count=1 / 4, loops=1, styles=["updown"])
     )
+    print(notes)
     assert len(notes) == 10
     assert notes[0]["duration"] == 1000.0
+    assert False
 
 
 def test_apply_styles_updown_shift_2():
@@ -17,11 +19,13 @@ def test_apply_styles_updown_shift_2():
     print(styled_notes)
     assert styled_notes == [67, 60, 63]
 
+
 def test_apply_styles_downup_shift_4():
     notes = [67, 60, 63]
     styled_notes = apply_styles(notes, ["downup", "shift_4"])
     print(styled_notes)
     assert styled_notes == [67, 60, 63]
+
 
 def test_apply_styles_thumb_up():
     notes = [60, 63, 67, 69, 71]
@@ -40,3 +44,9 @@ def test_apply_styles_two_three():
     notes = [60, 63, 67, 69, 71, 67, 69]
     styled_notes = apply_styles(notes, ["two_three"])
     assert styled_notes == [60, 63, 0, 0, 0, 67, 69]
+
+
+def test_apply_styles_middle_up():
+    notes = [60, 63, 67]
+    styled_notes = apply_styles(notes, ["middle_up"])
+    assert styled_notes == [63, 60, 63, 67]

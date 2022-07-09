@@ -80,6 +80,54 @@ def thumb_downup(notes: List[int], **kwargs) -> List[int]:
     return thumb_down(notes, **kwargs) + thumb_up(notes, **kwargs)[2:-2]
 
 
+def _get_middle_note(notes, **kwargs):
+    middle = float(len(notes)) / 2
+    if middle % 2 != 0:
+        return notes[int(middle - 0.5)]
+    return (notes[int(middle)], notes[int(middle - 1)])
+
+
+def _gen_middle(notes, middle_note, overlapping=False, **kwargs):
+    ordered_notes = []
+    for note in notes:
+        if note == middle_note:
+            if overlapping:
+                ordered_notes.extend([middle_note, note])
+        else:
+            ordered_notes.extend([middle_note, note])
+    return ordered_notes
+
+
+def middle_up(notes: List[int], overlapping=False, **kwargs) -> List[int]:
+    """
+    alternate between the middle note and an ascending scale
+    """
+    middle_note = _get_middle_note(notes)
+    return _gen_middle(sorted(notes), middle_note, overlapping, **kwargs)
+
+
+def middle_down(notes: List[int], overlapping=False, **kwargs) -> List[int]:
+    """
+    alternate between the middle note and a descending scale
+    """
+    middle_note = _get_middle_note(notes)
+    return _gen_middle(sorted(notes, reverse=True), middle_note, overlapping, **kwargs)
+
+
+def middle_updown(notes: List[int], **kwargs) -> List[int]:
+    """
+    middle up then down, without repeating notes.
+    """
+    return middle_up(notes, **kwargs) + middle_down(notes, **kwargs)[2:-2]
+
+
+def middle_downup(notes: List[int], **kwargs) -> List[int]:
+    """
+    middle down then up, without repeating notes
+    """
+    return middle_down(notes, **kwargs) + middle_up(notes, **kwargs)[2:-2]
+
+
 def pinky_up(notes: List[int], **kwargs) -> List[int]:
     """
     alternate between the highest note and an ascending scale
@@ -116,7 +164,7 @@ def pinky_downup(notes: List[int], **kwargs) -> List[int]:
     return pinky_down(notes, **kwargs) + pinky_up(notes, **kwargs)[2:-2]
 
 
-def _random(notes: List[int], **kwargs) -> List[int]:
+def random_shuffle(notes: List[int], **kwargs) -> List[int]:
     """
     randomly shuffle notes
     """
@@ -212,12 +260,14 @@ def updown(x, **kwargs):
 
 
 def repeat_start(x, **kwargs):
-    n = kwargs.get("repeat_start_n", 0)
+    repeat_start_range = kwargs.get("repeat_start__range", [0])
+    n = kwargs.get("repeat_start__n", repeat_start_range)
     return (x[0] * n) + x[1:]
 
 
 def repeat_end(x, **kwargs):
-    n = kwargs.get("repeat_start_n", 0)
+    repeat_end_range = kwargs.get("repeat_end_range", [0])
+    n = kwargs.get("repeat_end_n", repeat_end_range)
     return (x[0] * n) + x[1:]
 
 
@@ -230,8 +280,6 @@ STYLES = {
     "evenodd": evenodd,
     "repeat_start": repeat_start,
     "repeat_end": repeat_end,
-    "random_repeat_start": repeat_start,
-    "random_repeat_end": repeat_start,
     "shift_1": partial(_shift_n, n=1),
     "shift_2": partial(_shift_n, n=2),
     "shift_3": partial(_shift_n, n=3),
@@ -240,6 +288,10 @@ STYLES = {
     "shift_6": partial(_shift_n, n=6),
     "shift_7": partial(_shift_n, n=7),
     "shift_8": partial(_shift_n, n=8),
+    "middle_up": middle_up,
+    "middle_down": middle_down,
+    "middle_updown": middle_updown,
+    "middle_downup": middle_downup,
     "thumb_up": thumb_up,
     "thumb_down": thumb_down,
     "thumb_updown": thumb_updown,
@@ -248,7 +300,7 @@ STYLES = {
     "pinky_down": pinky_down,
     "pinky_updown": pinky_updown,
     "pinky_downup": pinky_downup,
-    "random": _random,
+    "random_shuffle": random_shuffle,
     "random_octaves": random_octaves,
     "random_silence": random_silence,
     "three_two": three_two,
@@ -259,10 +311,16 @@ STYLES = {
 
 
 def apply_style(notes: List[int], style: str = "down", **kwargs) -> List[int]:
+    """
+    Apply a style to a list of notes
+    """
     return STYLES.get(style)(notes, **kwargs)
 
 
 def apply_styles(x: List[int], styles: List[str], **kwargs):
+    """
+    Apply a list of styles to a list of notes in order from left to right
+    """
     # apply multiple styles, in order
     for style in styles:
         notes = apply_style(x, style, **kwargs)
@@ -275,9 +333,9 @@ def midi_arp(
     count: Union[float, int, str] = "1/16",
     time_sig: str = "4/4",  # time signature
     octaves: List[int] = [0],  # a list of octaves to add to the chord (eg: [-1, 2])
-    velocities: List[int] = [],  # a list of velocities the length of chord notes
+    velocities: List[int] = [100],  # a list of velocities the length of chord notes
     loops: int = 4,  # The number of times to loop the pattern
-    styles: List[str] = ["down"],  # TODO: implement different styles
+    styles: List[str] = ["down"],
     # if None, the pattern will loop over and over again
     **kwargs
 ):
@@ -289,14 +347,14 @@ def midi_arp(
         set(chord_notes + [o * 12 + n for o in octaves for n in chord_notes])
     )
     note_duration = bpm_to_time(bpm, count, time_sig)
-    velocity = 100
     total_duration = 0
     n_loops = 0
     n_steps = 0
     while True:
         # apply the style /  order
-
-        for note in apply_styles(chord_notes, styles, **kwargs):
+        for i, note in enumerate(apply_styles(chord_notes, styles, **kwargs)):
+            # determine the velocity
+            velocity = velocities[i % len(velocities)]
             n_steps += 1
             total_duration += note_duration
             yield {
