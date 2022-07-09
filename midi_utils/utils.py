@@ -34,16 +34,22 @@ def note_to_midi(note_name: Union[str, int]) -> int:
         note_name: A valid note name from `midi_utils.constants.NOTE_TO_MIDI`
     """
     if isinstance(note_name, str):
-        note_name = note_name.upper()
-        note_name = sharp_to_flat(note_name)
-        if note_name in NOTE_TO_MIDI:
-            return NOTE_TO_MIDI[note_name]
-        raise ValueError(f'"{note_name}" is not a valid note.')
-    if note_name < 0 or note_name > 127:
+        try:
+            midi_note = int(note_name)
+        except ValueError:
+            note_name = str(note_name).upper()
+            note_name = sharp_to_flat(note_name)
+            if note_name in NOTE_TO_MIDI:
+                midi_note = NOTE_TO_MIDI[note_name]
+            else:
+                raise ValueError(f'"{note_name}" is not a valid note.')
+    else:
+        midi_note = int(note_name)
+    if midi_note < 0 or midi_note > 127:
         raise ValueError(
-            f'"{note_name}" is not a valid midi note. Must be between 0 and 127'
+            f'"{midi_note}" is not a valid midi note. Must be between 0 and 127'
         )
-    return note_name
+    return midi_note
 
 
 def note_to_freq(note_name: str) -> int:

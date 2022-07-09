@@ -354,11 +354,11 @@ def _gen_silence(duration):
 def midi_arp(
     notes: List[int] = [],  # arbitrary list of notes to arpeggiate
     root: str = "A3",  # root note of chord
-    octaves: List[int] = [0],  # a list of octaves to add to the notes (eg: [-1, 2])
     chord: str = "minor",  # chord name,
     inversions: List[int] = [],  # inversions list
     stack: int = 0,  # stack a chord up or down
     styles: List[str] = ["down"],
+    octaves: List[int] = [0],  # a list of octaves to add to the notes (eg: [-1, 2])
     velocities: List[int] = [100],
     # a list of velocities to apply across notes,
     # velocities are retrieved using a modulo so
