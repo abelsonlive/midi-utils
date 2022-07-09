@@ -195,13 +195,43 @@ def odd_off(notes, prob_odd_off: int = 29, **kwargs) -> List[int]:
     return new_notes
 
 
+def down(x, **kwargs):
+    return sorted(x, reverse=True)
+
+
+def up(x, **kwargs):
+    return sorted(x, reverse=False)
+
+
+def downup(x, **kwargs):
+    return list(reversed(sorted(x))) + list(sorted(x))[1:-1]
+
+
+def updown(x, **kwargs):
+    return list(sorted(x)) + list(reversed(sorted(x)))[1:-1]
+
+
+def repeat_start(x, **kwargs):
+    n = kwargs.get("repeat_start_n", 0)
+    return (x[0] * n) + x[1:]
+
+
+def repeat_end(x, **kwargs):
+    n = kwargs.get("repeat_start_n", 0)
+    return (x[0] * n) + x[1:]
+
+
 STYLES = {
-    "down": lambda x: reversed(sorted(x)),
-    "up": lambda x: sorted(x),
-    "downup": lambda x: list(reversed(sorted(x))) + list(sorted(x))[1:-1],
-    "updown": lambda x: list(sorted(x)) + list(reversed(sorted(x)))[1:-1],
+    "down": down,
+    "up": up,
+    "downup": downup,
+    "updown": updown,
     "oddeven": oddeven,
     "evenodd": evenodd,
+    "repeat_start": repeat_start,
+    "repeat_end": repeat_end,
+    "random_repeat_start": repeat_start,
+    "random_repeat_end": repeat_start,
     "shift_1": partial(_shift_n, n=1),
     "shift_2": partial(_shift_n, n=2),
     "shift_3": partial(_shift_n, n=3),
@@ -213,7 +243,7 @@ STYLES = {
     "thumb_up": thumb_up,
     "thumb_down": thumb_down,
     "thumb_updown": thumb_updown,
-    "thumb_updown": thumb_downup,
+    "thumb_downup": thumb_downup,
     "pinky_up": pinky_up,
     "pinky_down": pinky_down,
     "pinky_updown": pinky_updown,
@@ -232,10 +262,10 @@ def apply_style(notes: List[int], style: str = "down", **kwargs) -> List[int]:
     return STYLES.get(style)(notes, **kwargs)
 
 
-def apply_styles(notes: List[int], styles: List[str], **kwargs):
+def apply_styles(x: List[int], styles: List[str], **kwargs):
     # apply multiple styles, in order
     for style in styles:
-        notes = apply_style(notes, style, **kwargs)
+        notes = apply_style(x, style, **kwargs)
     return notes
 
 
@@ -245,9 +275,9 @@ def midi_arp(
     count: Union[float, int, str] = "1/16",
     time_sig: str = "4/4",  # time signature
     octaves: List[int] = [0],  # a list of octaves to add to the chord (eg: [-1, 2])
+    velocities: List[int] = [],  # a list of velocities the length of chord notes
     loops: int = 4,  # The number of times to loop the pattern
     styles: List[str] = ["down"],  # TODO: implement different styles
-    retrigger: Optional[int] = None,  # number of notes after which to restart pattern.
     # if None, the pattern will loop over and over again
     **kwargs
 ):
