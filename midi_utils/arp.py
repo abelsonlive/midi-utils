@@ -308,6 +308,7 @@ STYLES = {
     "pinky_down": pinky_down,
     "pinky_updown": pinky_updown,
     "pinky_downup": pinky_downup,
+    "random": random_shuffle,
     "random_shuffle": random_shuffle,
     "random_octaves": random_octaves,
     "random_silence": random_silence,
@@ -322,6 +323,8 @@ def apply_style(notes: List[int], style: str = "down", **kwargs) -> List[int]:
     """
     Apply a style to a list of notes
     """
+    if style not in STYLES:
+        raise ValueError(f'Style "{style}" is not valid. Choose from:\n\n{", ".join(STYLES.keys())}')
     return STYLES.get(style)(notes, **kwargs)
 
 
