@@ -17,6 +17,11 @@ def test_apply_styles_updown_shift_2():
     print(styled_notes)
     assert styled_notes == [67, 60, 63]
 
+def test_apply_styles_downup_shift_4():
+    notes = [67, 60, 63]
+    styled_notes = apply_styles(notes, ["downup", "shift_4"])
+    print(styled_notes)
+    assert styled_notes == [67, 60, 63]
 
 def test_apply_styles_thumb_up():
     notes = [60, 63, 67, 69, 71]
