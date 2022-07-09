@@ -23,17 +23,13 @@ def invert_chord(
     """
     Given a list of chord notes and a list of inversions, return an inverted chord
     """
-    n_inversions = len(inversions)
-    n_chord_notes = len(chord_notes)
-    if not n_inversions:
+    if not len(inversions):
         return chord_notes
-    if not n_inversions == n_chord_notes:
-        raise ValueError(
-            f"The number of inversions ({n_inversions}) - must match the number of chord notes ({n_chord_notes})"
-        )
+
     inverted_chord = []
-    for note, inversion in zip(chord_notes, inversions):
-        note += inversion * 12
+    for i, note in enumerate(chord_notes):
+        inv = inversions[i % len(inversions)]
+        note += inv * 12
         inverted_chord.append(note)
     return inverted_chord
 

@@ -3,14 +3,13 @@ from midi_utils.arp import apply_styles
 
 
 def test_midi_arp_simple():
-    chord = midi_chord("C3", "min")
+    chord_notes = midi_chord("C3", "min")
     notes = list(
-        midi_arp(chord, octaves=[1], bpm=60, count=1 / 4, loops=1, styles=["updown"])
+        midi_arp(chord_notes, octaves=[1], loops=1, styles=["updown"], beat_bpm=131, beat_count=1/16, note_bpm=131, note_count=3/64)
     )
-    print(notes)
-    assert len(notes) == 10
-    assert notes[0]["duration"] == 1000.0
-    assert False
+    assert len(notes) == 20
+    assert notes[0]["duration"] == 85.87786259541986
+    assert notes[-1]["type"] == "silence"
 
 
 def test_apply_styles_updown_shift_2():
