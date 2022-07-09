@@ -5,7 +5,16 @@ from midi_utils.arp import apply_styles
 def test_midi_arp_simple():
     chord_notes = midi_chord("C3", "min")
     notes = list(
-        midi_arp(chord_notes, octaves=[1], loops=1, styles=["updown"], beat_bpm=131, beat_count=1/16, note_bpm=131, note_count=3/64)
+        midi_arp(
+            chord_notes,
+            octaves=[1],
+            loops=1,
+            styles=["updown"],
+            beat_bpm=131,
+            beat_count=1 / 16,
+            note_bpm=131,
+            note_count=3 / 64,
+        )
     )
     assert len(notes) == 20
     assert notes[0]["duration"] == 85.87786259541986

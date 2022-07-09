@@ -341,6 +341,7 @@ def _check_duration(total_time, duration):
             return True
     return False
 
+
 def _gen_silence(duration):
     return {
         "note": None,
@@ -372,11 +373,13 @@ def midi_arp(
         float, int, str
     ] = "3/64",  # count of note legth (should be less than or equat to beat count)
     note_time_sig: str = "4/4",  # time signature of arp
-    note_duration: Optional[float] = None, # arbitrary duration of note in ms
+    note_duration: Optional[float] = None,  # arbitrary duration of note in ms
     start_bpm: float = 131.0,  # bpm to use when determining the start of the arp and adds silence at the beginning
     start_count: Union[float, int, str] = 0,  # the start beat count
     start_time_sig: str = "4/4",  # time signature to use when determining start
-    start_duration: Optional[float] = None,  # the amount of silence to add at the beginning in ms
+    start_duration: Optional[
+        float
+    ] = None,  # the amount of silence to add at the beginning in ms
     duration_bpm: float = 131.0,  # bpm to use when determining note duration
     duration_count: Union[float, int, str] = "16",  # the duration beat count
     duration_time_sig: str = "4/4",  # time signature to use when determining duration
@@ -404,7 +407,9 @@ def midi_arp(
 
     # determine note_duration
     if not note_duration:
-        note_duration = min(bpm_to_time(note_bpm, note_count, note_time_sig), beat_duration)
+        note_duration = min(
+            bpm_to_time(note_bpm, note_count, note_time_sig), beat_duration
+        )
     else:
         note_duration = copy.copy(beat_duration)
 
@@ -414,7 +419,6 @@ def midi_arp(
             f"WARNING: note_duration {note_duration} is greater than {beat_duration}, "
         )
         note_duration = copy.copy(beat_duration)
-
 
     # determine total duration
     if not duration:
