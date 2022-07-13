@@ -53,4 +53,4 @@ def test_sharp_to_flat():
 
 
 def test_midi_to_freq():
-    assert midi_to_freq(84) == 523.25
+    assert midi_to_freq(84) == 1046.5
