@@ -432,7 +432,7 @@ def midi_arp(
         start_duration = bpm_to_time(start_bpm, start_count, start_time_sig)
 
     if start_duration and start_duration > 0:
-        yield _gen_silence(silence_duration)
+        yield _gen_silence(start_duration)
 
     # keep track of time and loops
     total_time = 0.0
