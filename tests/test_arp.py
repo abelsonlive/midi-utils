@@ -24,14 +24,12 @@ def test_midi_arp_simple():
 def test_apply_styles_updown_shift_2():
     notes = [60, 63, 67]
     styled_notes = apply_styles(notes, ["updown", "shift_2"])
-    print(styled_notes)
     assert styled_notes == [67, 60, 63]
 
 
 def test_apply_styles_downup_shift_4():
     notes = [67, 60, 63]
     styled_notes = apply_styles(notes, ["downup", "shift_4"])
-    print(styled_notes)
     assert styled_notes == [67, 60, 63]
 
 
@@ -44,7 +42,6 @@ def test_apply_styles_thumb_up():
 def test_apply_styles_three_two():
     notes = [60, 63, 67, 69, 71, 69, 71]
     styled_notes = apply_styles(notes, ["three_two"])
-    print(styled_notes)
     assert styled_notes == [60, 63, 67, 0, 0, 69, 71]
 
 
