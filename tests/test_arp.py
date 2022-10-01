@@ -1,6 +1,27 @@
 from midi_utils import midi_arp, midi_chord
-from midi_utils.arp import apply_styles
+from midi_utils.arp import apply_styles, _check_duration
 
+def test_check_duration():
+    assert not _check_duration(total_time=100, duration=None)
+    assert _check_duration(total_time=100, duration=100)
+
+
+
+def test_midi_arp_duration():
+    chord_notes = midi_chord("C3", "min")
+    notes = list(
+        midi_arp(
+            chord_notes,
+            octaves=[1],
+            duration=1000.0,
+            styles=["updown"],
+            beat_bpm=131,
+            beat_count=1 / 16,
+            note_bpm=131,
+            note_count=3 / 64,
+        )
+    )
+    assert sum(n["duration"] for n in notes) == 1000.0
 
 def test_midi_arp_simple():
     chord_notes = midi_chord("C3", "min")
@@ -19,6 +40,7 @@ def test_midi_arp_simple():
     assert len(notes) == 20
     assert notes[0]["duration"] == 85.87786259541986
     assert notes[-1]["type"] == "silence"
+
 
 
 def test_apply_styles_updown_shift_2():

@@ -1,4 +1,5 @@
 from functools import partial
+from optparse import Option
 import random
 import copy
 from typing import List, Union, Optional
@@ -341,10 +342,9 @@ def apply_styles(x: List[int], styles: List[str], **kwargs):
     return notes
 
 
-def _check_duration(total_time, duration):
-    if duration:
-        if duration >= total_time:
-            return True
+def _check_duration(total_time: Union[int, float], duration: Optional[Union[int, float]] = None):
+    if duration and total_time >= duration:
+        return True
     return False
 
 
@@ -389,7 +389,7 @@ def midi_arp(
     duration_bpm: float = 131.0,  # bpm to use when determining note duration
     duration_count: Union[float, int, str] = "16",  # the duration beat count
     duration_time_sig: str = "4/4",  # time signature to use when determining duration
-    duration: Optional[float] = None,  # the total duration of the pattern in ms
+    duration: Optional[Union[float, int]] = 1000.0,  # the total duration of the pattern in ms
     loops: Optional[int] = None,
     **kwargs,
 ):
@@ -450,7 +450,11 @@ def midi_arp(
             velocity = velocities[i % len(velocities)]
             # TODO: randomize velocity
 
-            # TODO: randomize note length
+            # clamp max duration on last note.
+            if not loops and duration and (total_time + beat_duration) > duration:
+                beat_duration = duration - total_time
+                note_duration = duration - total_time
+
 
             yield {
                 "note": note,
