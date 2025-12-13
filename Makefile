@@ -4,16 +4,25 @@ clean:
 	rm -rf build/ dist/
 
 test:
-	.venv/bin/pytest -vv
+	uv run pytest -vv
 
 lint:
-	.venv/bin/black midi_utils/*.py tests/*.py *.py
+	uv run black midi_utils/*.py tests/*.py
+
+install:
+	uv sync
 
 build: clean
-	.venv/bin/pip install -r requirements-dev.txt
-	.venv/bin/pip install -e .
+	uv build
 
-pypi: clean
-	python setup.py sdist
-	twine upload dist/*
-	
+# To publish to PyPI, you must use an API token (username/password is no longer supported)
+# 1. Create a token at https://pypi.org/manage/account/token/
+# 2. Add to your ~/.zshrc:
+#    export TWINE_USERNAME=__token__
+#    export TWINE_PASSWORD=pypi-YourActualTokenHere
+# 3. Run: source ~/.zshrc
+# 4. Then: make publish
+publish: build
+	uv run twine upload dist/*
+
+.PHONY: clean test lint install build publish

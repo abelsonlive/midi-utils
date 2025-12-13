@@ -31,13 +31,15 @@ map_to_midi_scale(155, c_min_scale, 0, 255)
 # >>> 77
 ```
 
-## tests
+## development
 
 A simple test suite is provided which you can run via `pytest`:
 
-```
+```bash
 git clone git@gitlab.com:gltd/midi-utils.git
 cd midi-utils
-pip install -e . 
-pytest
+uv sync       # Install dependencies
+uv run pytest # Run tests
 ```
+
+This project uses [uv](https://github.com/astral-sh/uv) for fast, reliable Python package management.

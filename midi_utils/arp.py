@@ -12,10 +12,28 @@ log = logging.getLogger(__name__)
 
 
 def _random_chance(prob):
+    """Check if a random event should occur based on probability.
+
+    Args:
+        prob: Integer percentage (0-100) chance of returning True.
+
+    Returns:
+        bool: True if random number is less than or equal to prob.
+    """
     return random.randint(1, 100) <= prob
 
 
 def _oddeven(notes, even_first=False, **kwargs):
+    """Separate notes into odd and even indexed groups.
+
+    Args:
+        notes: List of MIDI note numbers.
+        even_first: If True, return even-indexed notes first.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes reordered by odd/even index.
+    """
     odd = []
     even = []
     for i, n in enumerate(notes, start=1):
@@ -29,30 +47,55 @@ def _oddeven(notes, even_first=False, **kwargs):
 
 
 def oddeven(notes: List[int], **kwargs) -> List[int]:
-    """
-    odd indexed notes followed by even indexed notes
+    """Reorder notes with odd-indexed notes followed by even-indexed notes.
+
+    Args:
+        notes: List of MIDI note numbers to reorder.
+        **kwargs: Additional arguments passed to _oddeven.
+
+    Returns:
+        List[int]: Notes reordered as [odd indices, even indices].
     """
     return _oddeven(notes)
 
 
 def evenodd(notes: List[int], **kwargs) -> List[int]:
-    """
-    even indexed notes followed by odd indexed notes
+    """Reorder notes with even-indexed notes followed by odd-indexed notes.
+
+    Args:
+        notes: List of MIDI note numbers to reorder.
+        **kwargs: Additional arguments passed to _oddeven.
+
+    Returns:
+        List[int]: Notes reordered as [even indices, odd indices].
     """
     return _oddeven(notes, even_first=True)
 
 
 def _shift_n(notes: List[int], n: int = 1, **kwargs) -> List[int]:
-    """
-    switch the last n notes with the first n notes
+    """Rotate notes by moving first n notes to the end.
+
+    Args:
+        notes: List of MIDI note numbers.
+        n: Number of notes to shift from start to end.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Rotated list with first n notes moved to end.
     """
     n = min(n, len(notes))
     return notes[n:] + notes[:n]
 
 
 def thumb_up(notes: List[int], **kwargs) -> List[int]:
-    """
-    alternate between the lowest note and an ascending scale
+    """Create pattern alternating between lowest note and ascending scale.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern like [lowest, 2nd, lowest, 3rd, lowest, 4th, ...].
     """
     sorted_notes = list(sorted(notes))
     ordered_notes = []
@@ -62,8 +105,14 @@ def thumb_up(notes: List[int], **kwargs) -> List[int]:
 
 
 def thumb_down(notes: List[int], **kwargs) -> List[int]:
-    """
-    alternate between the lowest note and a descending scale
+    """Create pattern alternating between lowest note and descending scale.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern like [lowest, highest, lowest, 2nd-highest, ...].
     """
     sorted_notes = list(reversed(sorted(notes)))
     ordered_notes = []
@@ -73,22 +122,40 @@ def thumb_down(notes: List[int], **kwargs) -> List[int]:
 
 
 def thumb_updown(notes: List[int], **kwargs) -> List[int]:
-    """
-    thumb up then down, without repeating highest and lowest notes.
+    """Combine thumb_up and thumb_down patterns without repeating extremes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments passed to thumb functions.
+
+    Returns:
+        List[int]: Combined pattern of thumb_up followed by thumb_down.
     """
     return thumb_up(notes, **kwargs) + thumb_down(notes, **kwargs)[2:-2]
 
 
 def thumb_downup(notes: List[int], **kwargs) -> List[int]:
-    """
-    thumb down then up, without repeating lowest and highest notes
+    """Combine thumb_down and thumb_up patterns without repeating extremes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments passed to thumb functions.
+
+    Returns:
+        List[int]: Combined pattern of thumb_down followed by thumb_up.
     """
     return thumb_down(notes, **kwargs) + thumb_up(notes, **kwargs)[2:-2]
 
 
 def _get_middle_note(notes, **kwargs):
-    """
-    find the middle element of a list of notes
+    """Find the middle element(s) of a list of notes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        int or tuple: Middle note if odd length, tuple of two middle notes if even.
     """
     middle = float(len(notes)) / 2
     if middle % 2 != 0:
@@ -97,8 +164,16 @@ def _get_middle_note(notes, **kwargs):
 
 
 def _gen_middle(notes, middle_note, overlapping=False, **kwargs):
-    """
-    generate a "middle" pattern
+    """Generate pattern alternating between middle note and other notes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        middle_note: The middle note to alternate with.
+        overlapping: If True, repeat middle note when encountered.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern alternating middle note with each other note.
     """
     ordered_notes = []
     for note in notes:
@@ -111,38 +186,70 @@ def _gen_middle(notes, middle_note, overlapping=False, **kwargs):
 
 
 def middle_up(notes: List[int], overlapping=False, **kwargs) -> List[int]:
-    """
-    alternate between the middle note and an ascending scale
+    """Create pattern alternating between middle note and ascending scale.
+
+    Args:
+        notes: List of MIDI note numbers.
+        overlapping: If True, repeat middle note when encountered.
+        **kwargs: Additional arguments passed to _gen_middle.
+
+    Returns:
+        List[int]: Pattern like [middle, lowest, middle, 2nd, middle, 3rd, ...].
     """
     middle_note = _get_middle_note(notes)
     return _gen_middle(sorted(notes), middle_note, overlapping, **kwargs)
 
 
 def middle_down(notes: List[int], overlapping=False, **kwargs) -> List[int]:
-    """
-    alternate between the middle note and a descending scale
+    """Create pattern alternating between middle note and descending scale.
+
+    Args:
+        notes: List of MIDI note numbers.
+        overlapping: If True, repeat middle note when encountered.
+        **kwargs: Additional arguments passed to _gen_middle.
+
+    Returns:
+        List[int]: Pattern like [middle, highest, middle, 2nd-highest, ...].
     """
     middle_note = _get_middle_note(notes)
     return _gen_middle(sorted(notes, reverse=True), middle_note, overlapping, **kwargs)
 
 
 def middle_updown(notes: List[int], **kwargs) -> List[int]:
-    """
-    middle up then down, without repeating notes.
+    """Combine middle_up and middle_down patterns without repeating notes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments passed to middle functions.
+
+    Returns:
+        List[int]: Combined pattern of middle_up followed by middle_down.
     """
     return middle_up(notes, **kwargs) + middle_down(notes, **kwargs)[2:-2]
 
 
 def middle_downup(notes: List[int], **kwargs) -> List[int]:
-    """
-    middle down then up, without repeating notes
+    """Combine middle_down and middle_up patterns without repeating notes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments passed to middle functions.
+
+    Returns:
+        List[int]: Combined pattern of middle_down followed by middle_up.
     """
     return middle_down(notes, **kwargs) + middle_up(notes, **kwargs)[2:-2]
 
 
 def pinky_up(notes: List[int], **kwargs) -> List[int]:
-    """
-    alternate between the highest note and an ascending scale
+    """Create pattern alternating between highest note and ascending scale.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern like [highest, lowest, highest, 2nd, highest, 3rd, ...].
     """
     sorted_notes = list(sorted(notes))
     ordered_notes = []
@@ -152,8 +259,14 @@ def pinky_up(notes: List[int], **kwargs) -> List[int]:
 
 
 def pinky_down(notes: List[int], **kwargs) -> List[int]:
-    """
-    alternate between the highest note and a descending scale
+    """Create pattern alternating between highest note and descending scale.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern like [highest, highest, highest, 2nd-highest, ...].
     """
     sorted_notes = list(reversed(sorted(notes)))
     ordered_notes = []
@@ -163,22 +276,40 @@ def pinky_down(notes: List[int], **kwargs) -> List[int]:
 
 
 def pinky_updown(notes: List[int], **kwargs) -> List[int]:
-    """
-    pinky up then down, without repeating highest and lowest notes.
+    """Combine pinky_up and pinky_down patterns without repeating extremes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments passed to pinky functions.
+
+    Returns:
+        List[int]: Combined pattern of pinky_up followed by pinky_down.
     """
     return pinky_up(notes, **kwargs) + pinky_down(notes, **kwargs)[2:-2]
 
 
 def pinky_downup(notes: List[int], **kwargs) -> List[int]:
-    """
-    pinky down then up, without repeating lowest and highest notes
+    """Combine pinky_down and pinky_up patterns without repeating extremes.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments passed to pinky functions.
+
+    Returns:
+        List[int]: Combined pattern of pinky_down followed by pinky_up.
     """
     return pinky_down(notes, **kwargs) + pinky_up(notes, **kwargs)[2:-2]
 
 
 def random_shuffle(notes: List[int], **kwargs) -> List[int]:
-    """
-    randomly shuffle notes
+    """Randomly shuffle the order of notes.
+
+    Args:
+        notes: List of MIDI note numbers to shuffle.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes in random order.
     """
     random.shuffle(notes)
     return notes
@@ -187,8 +318,16 @@ def random_shuffle(notes: List[int], **kwargs) -> List[int]:
 def random_octaves(
     notes: List[int], octaves: List[int] = [1], prob_octave: int = 33, **kwargs
 ) -> List[int]:
-    """
-    randomly apply octaves to a sequence
+    """Randomly transpose notes by octaves based on probability.
+
+    Args:
+        notes: List of MIDI note numbers.
+        octaves: List of octave shifts to choose from (e.g., [-1, 1, 2]).
+        prob_octave: Percentage chance (0-100) each note gets transposed.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes with random octave transpositions applied.
     """
     new_notes = []
     for note in notes:
@@ -200,8 +339,15 @@ def random_octaves(
 
 
 def random_silence(notes, prob_silence: int = 33, **kwargs) -> List[int]:
-    """
-    randomly remove notes from a sequence
+    """Randomly replace notes with silence based on probability.
+
+    Args:
+        notes: List of MIDI note numbers.
+        prob_silence: Percentage chance (0-100) each note becomes silent (0).
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes with random silences (0 values) inserted.
     """
     new_notes = []
     for note in notes:
@@ -212,8 +358,14 @@ def random_silence(notes, prob_silence: int = 33, **kwargs) -> List[int]:
 
 
 def three_two(notes, **kwargs) -> List[int]:
-    """
-    3 notes then 2 of silence
+    """Create pattern with 3 notes followed by 2 silences, repeating.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern with every 4th and 5th position replaced by silence (0).
     """
     breaks = range(0, len(notes), 5)
     for b in breaks[1:]:
@@ -222,8 +374,14 @@ def three_two(notes, **kwargs) -> List[int]:
 
 
 def two_three(notes, **kwargs) -> List[int]:
-    """
-    2 notes then 3 of silence
+    """Create pattern with 2 notes followed by 3 silences, repeating.
+
+    Args:
+        notes: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern with every 3rd, 4th, and 5th position replaced by silence (0).
     """
     breaks = range(0, len(notes), 5)
     for b in breaks[1:]:
@@ -232,8 +390,15 @@ def two_three(notes, **kwargs) -> List[int]:
 
 
 def even_off(notes, prob_even_off: int = 33, **kwargs) -> List[int]:
-    """
-    turn even notes randomly off
+    """Randomly silence even-indexed notes based on probability.
+
+    Args:
+        notes: List of MIDI note numbers.
+        prob_even_off: Percentage chance (0-100) each even-indexed note becomes silent.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes with even-indexed positions randomly silenced.
     """
     new_notes = []
     for i, note in enumerate(notes, 1):
@@ -244,8 +409,15 @@ def even_off(notes, prob_even_off: int = 33, **kwargs) -> List[int]:
 
 
 def odd_off(notes, prob_odd_off: int = 29, **kwargs) -> List[int]:
-    """
-    turn odd notes randomly off
+    """Randomly silence odd-indexed notes based on probability.
+
+    Args:
+        notes: List of MIDI note numbers.
+        prob_odd_off: Percentage chance (0-100) each odd-indexed note becomes silent.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes with odd-indexed positions randomly silenced.
     """
     new_notes = []
     for i, note in enumerate(notes, 1):
@@ -256,28 +428,82 @@ def odd_off(notes, prob_odd_off: int = 29, **kwargs) -> List[int]:
 
 
 def down(x, **kwargs):
+    """Sort notes in descending order (highest to lowest).
+
+    Args:
+        x: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes sorted from highest to lowest.
+    """
     return sorted(x, reverse=True)
 
 
 def up(x, **kwargs):
+    """Sort notes in ascending order (lowest to highest).
+
+    Args:
+        x: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Notes sorted from lowest to highest.
+    """
     return sorted(x, reverse=False)
 
 
 def downup(x, **kwargs):
+    """Sort notes descending then ascending without repeating extremes.
+
+    Args:
+        x: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern starting high, going low, then back high.
+    """
     return list(reversed(sorted(x))) + list(sorted(x))[1:-1]
 
 
 def updown(x, **kwargs):
+    """Sort notes ascending then descending without repeating extremes.
+
+    Args:
+        x: List of MIDI note numbers.
+        **kwargs: Additional arguments (unused).
+
+    Returns:
+        List[int]: Pattern starting low, going high, then back low.
+    """
     return list(sorted(x)) + list(reversed(sorted(x)))[1:-1]
 
 
 def repeat_start(x, **kwargs):
+    """Repeat the first note n times before the rest of the sequence.
+
+    Args:
+        x: List of MIDI note numbers.
+        **kwargs: May contain 'repeat_start__n' for number of repetitions.
+
+    Returns:
+        List[int]: Notes with first note repeated n times at start.
+    """
     repeat_start_range = kwargs.get("repeat_start__range", [0])
     n = kwargs.get("repeat_start__n", repeat_start_range)
     return (x[0] * n) + x[1:]
 
 
 def repeat_end(x, **kwargs):
+    """Repeat the last note n times after the rest of the sequence.
+
+    Args:
+        x: List of MIDI note numbers.
+        **kwargs: May contain 'repeat_end_n' for number of repetitions.
+
+    Returns:
+        List[int]: Notes with last note repeated n times at end.
+    """
     repeat_end_range = kwargs.get("repeat_end_range", [0])
     n = kwargs.get("repeat_end_n", repeat_end_range)
     return (x[0] * n) + x[1:]
@@ -324,17 +550,36 @@ STYLES = {
 
 
 def apply_style(notes: List[int], style: str = "down", **kwargs) -> List[int]:
-    """
-    Apply a style to a list of notes
+    """Apply an arpeggio style transformation to a list of notes.
+
+    Args:
+        notes: List of MIDI note numbers to transform.
+        style: Name of style to apply (e.g., 'up', 'down', 'updown', 'thumb_up').
+        **kwargs: Additional arguments passed to the style function.
+
+    Returns:
+        List[int]: Transformed notes according to the specified style.
+
+    Raises:
+        ValueError: If style name is not recognized.
     """
     if style not in STYLES:
-        raise ValueError(f'Style "{style}" is not valid. Choose from:\n\n{", ".join(STYLES.keys())}')
+        raise ValueError(
+            f'Style "{style}" is not valid. Choose from:\n\n{", ".join(STYLES.keys())}'
+        )
     return STYLES.get(style)(notes, **kwargs)
 
 
 def apply_styles(x: List[int], styles: List[str], **kwargs):
-    """
-    Apply a list of styles to a list of notes in order from left to right
+    """Apply multiple style transformations sequentially to notes.
+
+    Args:
+        x: List of MIDI note numbers to transform.
+        styles: List of style names to apply in order.
+        **kwargs: Additional arguments passed to each style function.
+
+    Returns:
+        List[int]: Notes after all style transformations are applied.
     """
     # apply multiple styles, in order
     for style in styles:
@@ -342,13 +587,32 @@ def apply_styles(x: List[int], styles: List[str], **kwargs):
     return notes
 
 
-def _check_duration(total_time: Union[int, float], duration: Optional[Union[int, float]] = None):
+def _check_duration(
+    total_time: Union[int, float], duration: Optional[Union[int, float]] = None
+):
+    """Check if total time has reached or exceeded target duration.
+
+    Args:
+        total_time: Current accumulated time in milliseconds.
+        duration: Target duration in milliseconds, or None for no limit.
+
+    Returns:
+        bool: True if duration is set and total_time >= duration.
+    """
     if duration and total_time >= duration:
         return True
     return False
 
 
 def _gen_silence(duration):
+    """Generate a silence event dictionary.
+
+    Args:
+        duration: Length of silence in milliseconds.
+
+    Returns:
+        dict: Silence event with note=0, type='silence', and velocity=0.
+    """
     return {
         "note": 0,
         "type": "silence",
@@ -377,7 +641,7 @@ def midi_arp(
     note_bpm: float = 131.0,  # bpm to use when determining note duration
     note_count: Union[
         float, int, str
-    ] = "3/64",  # count of note legth (should be less than or equat to beat count)
+    ] = "3/64",  # count of note length (should be less than or equal to beat count)
     note_time_sig: str = "4/4",  # time signature of arp
     note_duration: Optional[float] = None,  # arbitrary duration of note in ms
     start_bpm: float = 131.0,  # bpm to use when determining the start of the arp and adds silence at the beginning
@@ -389,12 +653,49 @@ def midi_arp(
     duration_bpm: float = 131.0,  # bpm to use when determining note duration
     duration_count: Union[float, int, str] = "16",  # the duration beat count
     duration_time_sig: str = "4/4",  # time signature to use when determining duration
-    duration: Optional[Union[float, int]] = 1000.0,  # the total duration of the pattern in ms
+    duration: Optional[
+        Union[float, int]
+    ] = 1000.0,  # the total duration of the pattern in ms
     loops: Optional[int] = None,
     **kwargs,
 ):
-    """
-    Given a list of chord notes, a style name (eg: up, down), and a note count, generate an arpeggiated sequence of notes.
+    """Generate an arpeggiated sequence of MIDI note events.
+
+    Creates an arpeggio pattern from a chord or list of notes, applying style
+    transformations and timing parameters. Yields note event dictionaries with
+    note numbers, durations, and velocities.
+
+    Args:
+        notes: Explicit list of MIDI note numbers to arpeggiate (overrides chord).
+        root: Root note for chord generation (e.g., 'A3', 'C4').
+        chord: Chord type name (e.g., 'min6_9', 'maj7').
+        inversions: List of inversion degrees to apply to chord.
+        stack: Number of octaves to stack the chord up (positive) or down (negative).
+        styles: List of style names to apply (e.g., ['down', 'random_octaves']).
+        octaves: Octave shifts to include (e.g., [0, 1] includes original and +1 octave).
+        velocities: MIDI velocities (0-127) to cycle through for notes.
+        beat_bpm: BPM for calculating beat duration.
+        beat_count: Beat count as string (e.g., '1/16') or number for each note step.
+        beat_time_sig: Time signature for beat calculations.
+        beat_duration: Override beat duration in milliseconds.
+        note_bpm: BPM for calculating note duration.
+        note_count: Note length as string (e.g., '3/64') or number.
+        note_time_sig: Time signature for note duration calculations.
+        note_duration: Override note duration in milliseconds.
+        start_bpm: BPM for calculating start silence.
+        start_count: Beat count for initial silence.
+        start_time_sig: Time signature for start calculation.
+        start_duration: Override start silence duration in milliseconds.
+        duration_bpm: BPM for calculating total duration.
+        duration_count: Beat count for total duration.
+        duration_time_sig: Time signature for duration calculation.
+        duration: Total pattern duration in milliseconds.
+        loops: Number of times to loop the pattern (None for duration-based).
+        **kwargs: Additional arguments passed to style functions.
+
+    Yields:
+        dict: Note events with keys 'note' (MIDI number or 0 for silence),
+              'type' ('note' or 'silence'), 'duration' (ms), 'velocity' (0-127).
     """
 
     # generate notes
@@ -454,7 +755,6 @@ def midi_arp(
             if not loops and duration and (total_time + beat_duration) > duration:
                 beat_duration = duration - total_time
                 note_duration = duration - total_time
-
 
             yield {
                 "note": note,
