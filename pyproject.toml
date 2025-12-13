@@ -1,6 +1,6 @@
 [project]
 name = "midi-utils"
-version = "1.3.2"
+version = "1.3.3"
 description = "Lightweight, pure-python utility for generating scales of midi notes. Includes support for microtunings via asclpy"
 authors = [
     { name = "Brian Abelson", email = "brian@abelson.live" }
