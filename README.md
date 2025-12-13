@@ -6,7 +6,7 @@
 
 You can install `midi-utils` from PyPI:
 
-```
+```bash
 pip install midi-utils
 ```
 

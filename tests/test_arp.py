@@ -22,7 +22,7 @@ def test_midi_arp_duration():
             note_count=3 / 64,
         )
     )
-    assert sum(n["duration"] for n in notes) == 1000.0
+    assert abs(sum(n["duration"] for n in notes) - 1000.0) < 1e-9
 
 
 def test_midi_arp_simple():
