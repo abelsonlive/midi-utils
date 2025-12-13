@@ -22,7 +22,7 @@ def lookup_chord(root: Union[str, int], chord: str, **kwargs) -> List[int]:
     base_notes = CHORDS.get(chord.upper().strip())
     if not base_notes:
         raise ValueError(
-            f'Invalid chord name: {chord}. Choose from:{",".join(CHORDS.keys())}'
+            f"Invalid chord name: {chord}. Choose from:{','.join(CHORDS.keys())}"
         )
     return [midi_root + note for note in base_notes]
 

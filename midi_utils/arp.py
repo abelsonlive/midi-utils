@@ -1,5 +1,4 @@
 from functools import partial
-from optparse import Option
 import random
 import copy
 from typing import List, Union, Optional
@@ -746,7 +745,6 @@ def midi_arp(
     while True:
         # apply the style /  order
         for i, note in enumerate(apply_styles(chord_notes, styles, **kwargs)):
-
             # determine the velocity
             velocity = velocities[i % len(velocities)]
             # TODO: randomize velocity

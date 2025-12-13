@@ -1,5 +1,4 @@
 # ADSR generator
-from platform import release
 from typing import Generator
 
 from .utils import rescale

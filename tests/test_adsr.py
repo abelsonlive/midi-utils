@@ -1,5 +1,4 @@
 from midi_utils import ADSR
-from midi_utils.arp import apply_styles
 
 
 def test_adsr_iter():

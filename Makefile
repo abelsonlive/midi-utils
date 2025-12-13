@@ -7,7 +7,8 @@ test:
 	uv run pytest -vv
 
 lint:
-	uv run black midi_utils/*.py tests/*.py
+	uv run ruff check midi_utils/ tests/
+	uv run ruff format --check midi_utils/ tests/
 
 install:
 	uv sync
@@ -15,13 +16,9 @@ install:
 build: clean
 	uv build
 
-# To publish to PyPI, you must use an API token (username/password is no longer supported)
-# 1. Create a token at https://pypi.org/manage/account/token/
-# 2. Add to your ~/.zshrc:
-#    export TWINE_USERNAME=__token__
-#    export TWINE_PASSWORD=pypi-YourActualTokenHere
-# 3. Run: source ~/.zshrc
-# 4. Then: make publish
+# To avoid entering token each time, add to ~/.zshrc:
+# export TWINE_USERNAME=__token__
+# export TWINE_PASSWORD=pypi-YourActualTokenHere
 publish: build
 	uv run twine upload dist/*
 
